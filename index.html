@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TypeNova</title>
+<style>
+:root{--bg:#F6F3FA;--band:#EFEAF7;--panel:#FFFFFF;--panel2:#FAF8FD;--ink:#231B32;--muted:#6E6284;--line:#E0D7EE;--ok:#059669;--okInk:#FFFFFF;--bad:#E11D48;--badbg:rgba(225,29,72,.11);--cur:#7C3AED;--curInk:#FFFFFF;--wordbg:rgba(124,58,237,.08);--brandBg:#231B32;--f-ui:"Gill Sans","Trebuchet MS",sans-serif;--f-serif:Baskerville,Georgia,serif;--f-mono:"PT Mono",Menlo,monospace;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#10151f;--band:#0b0f17;--panel:#171e2b;--panel2:#121823;--ink:#e6ebf3;--muted:#93a0b6;--line:#283347;--ok:#4fd1a0;--okInk:#0f172a;--bad:#ff7a93;--badbg:#4a1e2b;--cur:#7c97ff;--curInk:#10151f;--wordbg:rgba(124,151,255,.08);--brandBg:#1b2436;--f-ui:"Gill Sans","Trebuchet MS",sans-serif;--f-serif:Baskerville,Georgia,serif;--f-mono:"PT Mono",Menlo,monospace;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-ui);font-size:1.06rem;font-weight:500;line-height:1.5}
+main{max-width:1120px;margin:0 auto;padding:22px 18px 56px;position:relative;z-index:1}
+#kc{display:none}
+#kc i{position:absolute;border-radius:7px;border:1px solid rgba(190,205,255,.45);color:#dbe4ff;font:600 14px sans-serif;font-style:normal;display:flex;align-items:center;justify-content:center;animation:kcrise linear infinite}
+@keyframes kcrise{to{transform:translateY(calc(-100vh - 100px)) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){#kc i{animation:none;top:var(--t)!important}}
+
+/* Masthead */
+.masthead{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:18px 20px 14px;margin-bottom:20px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+h1{font-family:var(--f-serif);font-size:2.1rem;font-weight:700;margin:0;color:#ffffff;background:var(--brandBg);padding:6px 16px;border-radius:10px;letter-spacing:.02em}
+.tag{font-family:var(--f-mono);font-size:.8rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cur);border:1px solid var(--line);background:var(--panel);padding:3px 10px;border-radius:999px}
+.sub{margin:6px 0 0;color:var(--muted);font-family:var(--f-serif);font-style:italic;font-weight:500;font-size:1.15rem}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill-stat{font-family:var(--f-mono);font-size:.88rem;font-weight:700;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+
+.sec-nav{display:flex;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.sec-tab{font-size:.96rem;font-weight:600;padding:8px 15px;border-radius:999px;border:1px solid transparent;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:background .15s,color .15s}
+.sec-tab:hover{color:var(--ink);background:var(--panel)}
+.sec-tab.active{background:var(--cur);color:var(--curInk);font-weight:700;border-color:var(--cur)}
+.sec-tab .num{font-family:var(--f-mono);font-size:.82rem;font-weight:700;opacity:.85}
+
+/* Distinct Section Containers */
+.section-band{border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:22px;position:relative}
+.section-band.s-dashboard{background:var(--panel2);border-top:3px solid var(--cur)}
+.section-band.s-typing{background:var(--band);border-top:3px solid var(--ok)}
+.section-band.s-diagnostics{background:var(--panel2)}
+.section-band.s-archive{background:var(--band)}
+.sec-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.sec-kicker{font-family:var(--f-mono);font-size:.82rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--cur);display:block;margin-bottom:3px}
+.s-typing .sec-kicker{color:var(--ok)}
+.sec-head h2{font-family:var(--f-serif);font-size:1.48rem;font-weight:700;margin:0;color:var(--ink)}
+.sec-desc{font-family:var(--f-serif);font-style:italic;font-weight:500;font-size:1.05rem;color:var(--muted);margin:3px 0 0}
+
+h2{font-family:var(--f-serif);font-size:1.22rem;font-weight:700;margin:0 0 10px}
+.hint,.empty{color:var(--muted)}
+.hint{font-size:.95rem;font-weight:500;margin:10px 0 0}.empty{margin:0;font-size:.98rem;font-weight:500}
+
+/* 01 Dashboard: Overall Ratios */
+.dash-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.d-card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:15px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+.d-label{font-size:.82rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-family:var(--f-mono)}
+.d-big{font-family:var(--f-mono);font-size:2rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
+.d-sub{font-size:.92rem;font-weight:500;color:var(--muted)}
+
+.ring-wrap{display:flex;align-items:center;gap:14px}
+.ring{width:64px;height:64px;flex-shrink:0;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--line);stroke-width:6}
+.ring-fg{fill:none;stroke:var(--ok);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .4s ease}
+
+.ratio-track{height:8px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.ratio-fill{height:100%;background:var(--cur);border-radius:999px;transition:width .35s ease}
+.ratio-fill.err{background:var(--bad)}
+
+.dash-bottom{display:grid;grid-template-columns:minmax(240px,1fr) minmax(0,2fr);gap:14px}
+.goal-form{display:grid;gap:10px}
+.goal-form label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.95rem;font-weight:600;color:var(--muted)}
+.bars{display:flex;align-items:flex-end;gap:8px;height:130px;overflow-x:auto;padding-top:8px}
+.bar{flex:0 0 38px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:.75rem}
+.bar i{display:block;width:100%;background:var(--cur);border-radius:4px 4px 0 0;min-height:3px}
+
+/* 02 Paragraph Typing Section */
+.typing-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-bottom:12px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.controls{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:center}
+.controls label{font-size:.95rem;font-weight:600;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.tool-right{display:flex;align-items:center;gap:6px}
+.mini-btn{font-size:.86rem;font-weight:600;padding:5px 10px;border-radius:6px}
+.mini-btn.on{background:var(--ok);border-color:var(--ok);color:var(--okInk);font-weight:700}
+
+select,input[type=number],textarea{font:inherit;font-weight:600;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:6px 9px}
+input[type=number]{width:78px}
+
+.pace-strip{display:flex;align-items:center;gap:12px;margin-bottom:12px;padding:9px 13px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;font-size:.9rem}
+.pace-bar{flex:1;height:7px;background:var(--panel);border-radius:999px;overflow:hidden;min-width:80px}
+.pace-fill{height:100%;width:0%;background:var(--ok);transition:width .15s ease}
+.pace-txt{font-family:var(--f-mono);font-weight:700;color:var(--muted);white-space:nowrap}
+.pace-badge{font-family:var(--f-mono);font-size:.84rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.pace-badge.ahead{border-color:var(--ok);color:var(--ok)}
+.pace-badge.behind{border-color:var(--cur);color:var(--cur)}
+
+.cockpit{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:16px;align-items:start}
+.stage{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ok);border-radius:10px;padding:24px;cursor:text;position:relative}
+.stage:focus-within{outline:2px solid var(--ok);outline-offset:2px}
+.txt{font-family:var(--f-mono);font-weight:700;font-size:1.5rem;line-height:1.9;white-space:pre-wrap;word-break:break-word;max-width:72ch}
+.txt span{color:var(--muted)}
+.txt .wcur{background:var(--wordbg);border-radius:3px}
+.txt .ok{color:var(--ok)}
+.txt .bad{color:var(--bad);background:var(--badbg);border-radius:2px;text-decoration:underline}
+.txt .cur{color:var(--ink);box-shadow:inset 0 -3px 0 var(--cur)}
+#box{position:absolute;opacity:0;pointer-events:none;left:0;top:0;width:1px;height:1px}
+
+.telemetry{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.stat.featured{grid-column:1 / -1;border-top:2px solid var(--ok);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stat.featured b{font-size:2.15rem;color:var(--ok)}
+.stat b{display:block;font-family:var(--f-mono);font-size:1.48rem;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.stat span{color:var(--muted);font-size:.84rem;font-weight:600;display:block;margin-top:2px}
+
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+button{font:inherit;font-size:.96rem;font-weight:600;padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--muted)}
+button.primary{background:var(--cur);border-color:var(--cur);color:var(--curInk);font-weight:700}
+.s-typing button.primary{background:var(--ok);border-color:var(--ok);color:var(--okInk)}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--cur);outline-offset:2px}
+
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
+section.card.flat{margin-top:0}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 10px;min-width:74px;text-align:center}
+.chip b{font-family:var(--f-mono);font-size:1.35rem;font-weight:700;display:block}
+.chip span{font-size:.84rem;font-weight:500;color:var(--muted)}
+.badge{display:inline-block;background:var(--ok);color:var(--okInk);font-weight:700;border-radius:999px;padding:4px 12px;font-size:.88rem;margin:0 6px 8px 0}
+.badge.no{background:var(--line);color:var(--ink)}
+
+/* 03 Key Lab */
+.kb-wrap{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.kb{display:flex;flex-direction:column;align-items:center;gap:5px;overflow-x:auto}
+.kr{display:flex;gap:5px}
+.key{min-width:40px;height:40px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-bottom-width:3px;border-radius:6px;font-family:var(--f-mono);font-size:.95rem;font-weight:700;text-transform:uppercase}
+.key.sp{min-width:220px;text-transform:lowercase}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+
+/* 04 Archive */
+table{border-collapse:collapse;width:100%;font-size:.96rem;font-weight:500;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:9px 11px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700;font-size:.86rem;text-transform:uppercase;letter-spacing:.05em}
+.scroll{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+textarea{width:100%;min-height:80px}
+[hidden]{display:none!important}
+
+/* Focus / Zen Mode */
+body.zen [data-section]:not([data-section="typing"]),
+body.zen .masthead .sec-nav,
+body.zen .masthead .sub{display:none!important}
+body.zen .masthead{padding:12px 16px;margin-bottom:14px}
+body.zen .cockpit{grid-template-columns:1fr}
+body.zen .telemetry{grid-template-columns:repeat(6,1fr)}
+body.zen .stat.featured{grid-column:span 2}
+
+/* Split Studio Auth Screen */
+.auth-wrap{max-width:860px;margin:28px auto 0}
+.auth-card{display:grid;grid-template-columns:5fr 7fr;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--panel);box-shadow:0 16px 36px rgba(35,27,50,.09)}
+.auth-left{background:#231B32;color:#ffffff;padding:30px 26px;display:flex;flex-direction:column;justify-content:space-between;gap:22px}
+.auth-brand{display:inline-block;font-family:var(--f-serif);font-size:2.1rem;font-weight:700;letter-spacing:.02em;color:#ffffff;background:#372B4D;padding:6px 16px;border-radius:10px;width:fit-content}
+.auth-lead{font-family:var(--f-serif);font-size:1.42rem;font-weight:700;line-height:1.35;margin:12px 0 0;color:#ffffff}
+.auth-perks{list-style:none;padding:0;margin:0;display:grid;gap:9px;font-size:1rem;font-weight:600;color:#D8CEE8}
+.auth-note{font-family:var(--f-serif);font-style:italic;font-size:.94rem;color:#A99BBF;margin:0}
+.auth-right{padding:28px 26px;display:flex;flex-direction:column;gap:16px}
+.auth-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.auth-top h2{font-family:var(--f-serif);font-size:1.52rem;font-weight:700;margin:0;color:var(--ink)}
+.auth-tabs{display:inline-flex;gap:4px;padding:3px;border-radius:999px;background:var(--panel2);border:1px solid var(--line)}
+.auth-tab{font-size:.9rem;font-weight:600;padding:6px 14px;border-radius:999px;border:none;background:transparent;color:var(--muted);cursor:pointer}
+.auth-tab.active{background:var(--cur);color:var(--curInk);font-weight:700}
+.auth-form{display:grid;gap:12px}
+.auth-field{display:grid;gap:5px}
+.auth-field label{font-size:.92rem;font-weight:700;color:var(--ink)}
+.auth-field input{font:inherit;font-size:1rem;font-weight:600;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+.auth-err{margin:0;font-size:.92rem;font-weight:600;color:var(--bad);background:var(--badbg);border-radius:7px;padding:8px 11px}
+.auth-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:4px}
+
+@media (max-width:920px){
+  .dash-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cockpit,.three,.dash-bottom{grid-template-columns:1fr}
+  .telemetry{grid-template-columns:repeat(3,1fr)}
+  .stat.featured{grid-column:1 / -1}
+}
+@media (max-width:720px){
+  .auth-card{grid-template-columns:1fr}
+}
+@media (max-width:620px){
+  main{padding:14px 12px 40px}
+  .section-band{padding:14px}
+  .dash-grid{grid-template-columns:1fr}
+  .telemetry{grid-template-columns:repeat(2,1fr)}
+  .pace-strip{flex-wrap:wrap}
+  .txt{font-size:1.12rem}
+  .key{min-width:26px;height:32px;font-size:.75rem}
+  .key.sp{min-width:140px}
+}
+</style>
+</head>
+<body>
+<div id="kc" aria-hidden="true"></div>
+<main>
+  <!-- SPLIT STUDIO LOGIN / SIGNUP SCREEN -->
+  <section id="authScreen" class="auth-wrap" hidden>
+    <div class="auth-card">
+      <div class="auth-left">
+        <div>
+          <div class="auth-brand">TypeNova</div>
+          <p class="auth-lead">Master your speed, accuracy &amp; rhythm.</p>
+        </div>
+        <ul class="auth-perks">
+          <li>&#10003; Track all-over clean &amp; error ratios</li>
+          <li>&#10003; Adaptive weak-letter drills</li>
+          <li>&#10003; Daily streaks, heatmaps &amp; replay archive</li>
+        </ul>
+        <p class="auth-note">Profiles are saved locally in this browser.</p>
+      </div>
+      <div class="auth-right">
+        <div class="auth-top">
+          <h2 id="authTitle">Welcome back</h2>
+          <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+            <button type="button" class="auth-tab active" id="tabLogin">Login</button>
+            <button type="button" class="auth-tab" id="tabSignup">Sign up</button>
+          </div>
+        </div>
+        <form id="authForm" class="auth-form" novalidate>
+          <div class="auth-field" id="nameWrap" hidden>
+            <label for="aName">Full name</label>
+            <input id="aName" type="text" placeholder="Your name" autocomplete="name">
+          </div>
+          <div class="auth-field">
+            <label for="aEmail">Email</label>
+            <input id="aEmail" type="email" placeholder="you@example.com" autocomplete="email" required>
+          </div>
+          <div class="auth-field">
+            <label for="aPass">Password</label>
+            <input id="aPass" type="password" placeholder="At least 4 characters" autocomplete="current-password" required>
+          </div>
+          <p id="authErr" class="auth-err" hidden></p>
+          <div class="auth-actions">
+            <button type="submit" class="primary" id="authSubmit">Sign in to TypeNova</button>
+            <button type="button" id="guestBtn">Continue as guest</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="appMain">
+  <header class="masthead">
+    <div class="top">
+      <div>
+        <div class="brand">
+          <h1>TypeNova</h1>
+          <span class="tag">Studio</span>
+        </div>
+        <p class="sub">Dashboard ratios first, followed by a dedicated paragraph typing arena.</p>
+      </div>
+      <div class="top-actions">
+        <span class="pill-stat" id="streakTxt">Day streak: 0</span>
+        <button type="button" id="userBtn" class="pill-stat" style="cursor:pointer">Guest &middot; Sign in</button>
+        <button id="themeBtn">Switch theme</button>
+      </div>
+    </div>
+    <nav class="sec-nav" aria-label="Website sections">
+      <button type="button" class="sec-tab active" data-tab="dashboard"><span class="num">01</span> Dashboard</button>
+      <button type="button" class="sec-tab" data-tab="typing"><span class="num">02</span> Paragraph Typing</button>
+      <button type="button" class="sec-tab" data-tab="diagnostics"><span class="num">03</span> Key Lab</button>
+      <button type="button" class="sec-tab" data-tab="archive"><span class="num">04</span> Archive &amp; Replay</button>
+    </nav>
+  </header>
+
+  <!-- SECTION 01: OVERALL DASHBOARD -->
+  <section class="section-band s-dashboard" data-section="dashboard">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">01 // Overall Dashboard</span>
+        <h2>All-Over Ratios &amp; Performance Overview</h2>
+        <p class="sec-desc">Cumulative accuracy ratio, error rate, goal pass ratio, and speed trajectory across all runs.</p>
+      </div>
+      <button type="button" class="primary" id="goTypeBtn">Start Paragraph Typing &rarr;</button>
+    </div>
+
+    <div class="dash-grid">
+      <div class="d-card">
+        <span class="d-label">All-over clean ratio</span>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 72 72" aria-hidden="true">
+            <circle class="ring-bg" cx="36" cy="36" r="29"></circle>
+            <circle class="ring-fg" id="dRatioRing" cx="36" cy="36" r="29" stroke-dasharray="182.2" stroke-dashoffset="182.2"></circle>
+          </svg>
+          <div>
+            <div class="d-big" id="dRatioPct">0%</div>
+            <div class="d-sub" id="dRatioSub">0 clean / 0 keys</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-card">
+        <span class="d-label">All-over error ratio</span>
+        <div class="d-big" id="dErrRatio">0%</div>
+        <div class="ratio-track"><div class="ratio-fill err" id="dErrBar" style="width:0%"></div></div>
+        <div class="d-sub" id="dErrSub">0 mistakes across 0 runs</div>
+      </div>
+
+      <div class="d-card">
+        <span class="d-label">Goal pass ratio</span>
+        <div class="d-big" id="dGoalRatio">0 / 0</div>
+        <div class="ratio-track"><div class="ratio-fill" id="dGoalBar" style="width:0%"></div></div>
+        <div class="d-sub" id="dGoalPct">0% of sessions met target</div>
+      </div>
+
+      <div class="d-card">
+        <span class="d-label">Speed &amp; volume</span>
+        <div class="d-big"><span id="dAvgWpm">0</span> <span style="font-size:.9rem;color:var(--muted)">avg WPM</span></div>
+        <div class="d-sub" id="dBestWpm">Peak: 0 WPM &middot; Time: 0s</div>
+      </div>
+    </div>
+
+    <div class="dash-bottom">
+      <section class="card flat">
+        <h2>Target benchmarks</h2>
+        <div class="goal-form">
+          <label>Target WPM <input type="number" id="gWpm" min="1" max="250"></label>
+          <label>Target accuracy % <input type="number" id="gAcc" min="1" max="100"></label>
+        </div>
+        <p class="hint">Your Dashboard goal pass ratio updates live whenever you change these targets.</p>
+      </section>
+      <section class="card flat">
+        <h2>WPM trajectory (last 12 runs)</h2>
+        <div id="chart"></div>
+        <p class="hint" id="trend"></p>
+      </section>
+    </div>
+  </section>
+
+  <!-- SECTION 02: DEDICATED PARAGRAPH TYPING SECTION -->
+  <section class="section-band s-typing" data-section="typing" hidden>
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">02 // Paragraph Typing</span>
+        <h2>Dedicated Typing Arena</h2>
+        <p class="sec-desc">Focused practice space with live pace vs. target, current-word highlight, text sizing, and Focus Mode.</p>
+      </div>
+      <div class="tool-right">
+        <button type="button" class="mini-btn" id="fsDown" title="Decrease passage text size">A-</button>
+        <button type="button" class="mini-btn" id="fsUp" title="Increase passage text size">A+</button>
+        <button type="button" class="mini-btn" id="zenBtn">Focus Mode</button>
+      </div>
+    </div>
+
+    <div class="typing-toolbar">
+      <div class="controls">
+        <label>Mode <select id="mode"><option value="fixed">Fixed passage</option><option value="timed">Timed, 60 seconds</option><option value="nobs">No backspace</option></select></label>
+        <label>Level <select id="level"><option value="sent">Sentences</option><option value="easy">Easy words</option><option value="punct">Punctuation and numbers</option><option value="code">Code &amp; dev snippets</option></select></label>
+        <label><input type="checkbox" id="adapt"> Focus on my weak letters</label>
+        <label><input type="checkbox" id="sound"> Error sound</label>
+      </div>
+    </div>
+
+    <div class="pace-strip">
+      <div class="pace-bar" aria-hidden="true"><div class="pace-fill" id="progFill"></div></div>
+      <span class="pace-txt" id="progTxt">0 / 0 chars &middot; 0%</span>
+      <span class="pace-badge" id="paceBadge">Ready to start</span>
+    </div>
+
+    <div class="cockpit">
+      <div>
+        <div class="stage" id="stage"><div class="txt" id="text" aria-label="Passage to type"></div>
+          <textarea id="box" aria-label="Type here" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></textarea></div>
+        <p class="hint" id="hint">Click the passage and start typing. Timer starts on your first key (press Esc to restart).</p>
+        <p class="hint" id="note" hidden></p>
+
+        <div class="row">
+          <button class="primary" id="newBtn">New passage</button>
+          <button id="retryBtn">Retry (Esc)</button>
+          <button id="drillBtn">Weak-letter drill</button>
+          <button id="ownBtn">Use my own text</button>
+        </div>
+        <div id="ownWrap" hidden style="margin-top:10px"><textarea id="ownText" placeholder="Paste notes, a paragraph, or a code snippet to practise (10 to 600 characters)"></textarea>
+          <div class="row"><button class="primary" id="ownGo">Start with this text</button></div></div>
+      </div>
+
+      <aside class="telemetry" aria-label="Live typing telemetry">
+        <div class="stat featured"><span>words per minute</span><b id="sWpm">0</b></div>
+        <div class="stat"><b id="sAcc">100%</b><span>accuracy</span></div>
+        <div class="stat"><b id="sTime">0.0s</b><span id="lTime">time</span></div>
+        <div class="stat"><b id="sCpm">0</b><span>chars / min</span></div>
+        <div class="stat"><b id="sMistakes">0</b><span>mistakes</span></div>
+        <div class="stat"><b id="sStreak">0</b><span>clean run</span></div>
+        <div class="stat"><b id="sScore">0</b><span>score</span></div>
+      </aside>
+    </div>
+
+    <section class="card" id="result" hidden>
+      <h2>This attempt</h2>
+      <div id="badges"></div><p id="resSummary" style="margin:0 0 12px"></p>
+      <h2>Letters you missed</h2><div class="chips" id="resLetters"></div>
+    </section>
+  </section>
+
+  <!-- SECTION 03: KEY LAB -->
+  <section class="section-band s-diagnostics" data-section="diagnostics" hidden>
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">03 // Key Lab</span>
+        <h2>Keyboard Heatmap &amp; Keystroke Diagnostics</h2>
+        <p class="sec-desc">Spot your most missed, confused, and slowest keys across attempts.</p>
+      </div>
+    </div>
+
+    <div class="kb-wrap">
+      <h2>Keyboard heatmap</h2>
+      <div class="kb" id="kb"></div>
+      <p class="hint">Redder keys are the ones you miss more often, across all attempts.</p>
+    </div>
+
+    <div class="three">
+      <section class="card flat"><h2>Letters you mistype most</h2><div class="chips" id="allLetters"></div></section>
+      <section class="card flat"><h2>What you typed instead</h2><div class="chips" id="conf"></div></section>
+      <section class="card flat"><h2>Slowest letters</h2><div class="chips" id="slow"></div>
+        <p class="hint">Average pause before the letter (min. 3 times typed).</p></section>
+    </div>
+  </section>
+
+  <!-- SECTION 04: ARCHIVE & REPLAY -->
+  <section class="section-band s-archive" data-section="archive" hidden>
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">04 // Archive</span>
+        <h2>Past Attempts &amp; Passage Replay</h2>
+        <p class="sec-desc">Inspect previous runs character-by-character or export your history.</p>
+      </div>
+    </div>
+
+    <section class="card flat" id="replay" hidden style="margin-bottom:14px"><h2 id="rTitle">Replay</h2><div class="txt" id="rText"></div></section>
+
+    <div class="scroll" id="history"></div>
+    <div class="row"><button id="csvBtn">Export CSV</button><button id="clearBtn">Clear history</button></div>
+    <textarea id="csv" readonly hidden style="margin-top:10px" aria-label="CSV export"></textarea>
+  </section>
+  </div>
+</main>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var LS={get:function(k,d){try{var v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+var WORDS="time year people way day man thing woman life child world school state family student group country problem hand part place case week company system program question work government number night point home water room mother area money story fact month right study book job word business issue side kind head house service friend father power hour game line member law city community name quiz jazz zebra quick fix wax box vex plan keep jump lazy fresh yellow zone quiet expert mix proxy puzzle query oxygen frozen".split(" ");
+var SENT=["The quick brown fox jumps over the lazy dog while seven zebras quietly watch from the tall grass near the river.","Good typing is not about hitting keys fast. It is about hitting the right keys steadily, and speed comes from that rhythm.","Every morning the market opens with the sound of scales, voices and rolling carts, and the street smells of fresh bread and ripe mangoes.","A small program that runs correctly is worth more than a large one that almost works, so test each piece before you move on.","Rain fell softly on the old tin roof, and Maya counted the drops while the kettle slowly began to sing in the kitchen."];
+var PUNCT=["On 14 March, the team shipped version 2.0; it had 37 tests, 5 bugs fixed, and a 99% pass rate!","Is it 8:30 yet? Not quite - the bus leaves at 9:15, so we have 45 minutes to pack, eat, and double-check everything.","Order #4821 includes 3 notebooks, 2 pens, and 1 ruler; the total comes to Rs. 560 (tax included)."];
+var CODE=["const ratio = total > 0 ? Math.round((clean / total) * 100) : 100;","function clamp(n, min, max) { return Math.min(max, Math.max(min, n)); }","const active = items.filter((x) => !x.hidden && x.score >= 90).map((x) => x.id);"];
+var KEY="typingcoach.attempts.v2",GOAL_KEY="typingcoach.goal",USERS_KEY="typenova.users.v1",SESS_KEY="typenova.session.v1";
+var mem=LS.get(KEY,[]);if(!Array.isArray(mem))mem=[];
+var p="",typed="",started=0,total=0,good=0,mistakes=0,run=0,best=0,errs={},seen={},conf={},lat={},lastT=0,done=0,timer=null,actx=null;
+var box=$("box"),textEl=$("text");
+function esc(c){return c==="&"?"&amp;":c==="<"?"&lt;":c===">"?"&gt;":c}
+function nm(c){return c===" "?"␣":c}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function marks(pp,tt,cur){
+ var ws=-1,we=-1;
+ if(cur&&tt.length<pp.length&&pp[tt.length]!==" "){
+  ws=tt.length;while(ws>0&&pp[ws-1]!==" ")ws--;
+  we=tt.length;while(we<pp.length&&pp[we]!==" ")we++;
+ }
+ var h="";
+ for(var i=0;i<pp.length;i++){
+  var c="";
+  if(i<tt.length)c=tt[i]===pp[i]?"ok":"bad";
+  else if(cur&&i===tt.length)c="cur";
+  else if(ws>-1&&i>ws&&i<we)c="wcur";
+  h+="<span"+(c?' class="'+c+'"':"")+">"+esc(pp[i])+"</span>";
+ }
+ return h;
+}
+function agg(){var E={},S={},C={},L={};mem.forEach(function(r){
+ for(var k in r.errs){var l=k.toLowerCase();E[l]=(E[l]||0)+r.errs[k]}
+ for(k in r.seen){l=k.toLowerCase();S[l]=(S[l]||0)+r.seen[k]}
+ for(k in (r.conf||{})){var q=k.toLowerCase();C[q]=(C[q]||0)+r.conf[k]}
+ for(k in (r.lat||{})){l=k.toLowerCase();L[l]=L[l]||[0,0];L[l][0]+=r.lat[k][0];L[l][1]+=r.lat[k][1]}});
+ return{E:E,S:S,C:C,L:L}}
+function weak(){var a=agg();return Object.keys(a.E).filter(function(k){return /[a-z]/.test(k)}).sort(function(x,y){return a.E[y]-a.E[x]}).slice(0,5)}
+function words(n,w){var pool=w.length?WORDS.filter(function(x){return w.some(function(c){return x.indexOf(c)>-1})}):WORDS;if(pool.length<3)pool=WORDS;var o=[];for(var i=0;i<n;i++)o.push(pick(pool));return o.join(" ")}
+function make(drill){
+ var lv=$("level").value,timed=$("mode").value==="timed",w=weak(),useW=(drill||$("adapt").checked)&&w.length,note="";
+ if(drill&&!w.length)note="No weak letters recorded yet, so this drill uses random words. Finish an attempt first.";
+ else if(useW)note="Practising your weak letters: "+w.join(", ")+".";
+ $("note").textContent=note;$("note").hidden=!note;
+ if(drill||lv==="easy")return words(timed?70:20,useW?w:[]);
+ var list=lv==="sent"?SENT:(lv==="code"?CODE:PUNCT),out="";
+ do{var c=list.slice();if(useW)c.sort(function(a,b){return cnt(b,w)-cnt(a,w)}),c=c.slice(0,2);out+=(out?" ":"")+pick(c)}while(timed&&out.length<450);
+ return out}
+function cnt(s,w){var n=0;s.toLowerCase().split("").forEach(function(c){if(w.indexOf(c)>-1)n++});return n}
+function elapsed(){return started?((done||Date.now())-started)/1000:0}
+function match(){var n=0;for(var i=0;i<typed.length;i++)if(typed[i]===p[i])n++;return n}
+function wpm(){var s=elapsed();return s>0.5?Math.round(match()/5/(s/60)):0}
+function cpm(){var s=elapsed();return s>0.5?Math.round(match()/(s/60)):0}
+function acc(){return total?Math.round(good/total*100):100}
+function stats(){
+ var timed=$("mode").value==="timed",s=elapsed(),curWpm=wpm(),gw=+$("gWpm").value||40;
+ $("sWpm").textContent=curWpm;$("sAcc").textContent=acc()+"%";$("sCpm").textContent=cpm();$("sMistakes").textContent=mistakes;
+ $("sStreak").textContent=best;$("sScore").textContent=Math.round(curWpm*acc()/100);
+ $("sTime").textContent=(timed?Math.max(0,60-s):s).toFixed(1)+"s";$("lTime").textContent=timed?"time left":"time";
+ var pct=p.length?Math.round(typed.length/p.length*100):0;
+ $("progFill").style.width=pct+"%";
+ $("progTxt").textContent=typed.length+" / "+p.length+" chars · "+pct+"%";
+ var pb=$("paceBadge");pb.className="pace-badge";
+ if(!started){pb.textContent="Target: "+gw+" WPM"}
+ else if(curWpm>=gw){pb.textContent="+"+(curWpm-gw)+" WPM vs target";pb.classList.add("ahead")}
+ else{pb.textContent=(curWpm-gw)+" WPM vs target";pb.classList.add("behind")}
+}
+function start(kind,keepFocus){
+ if(kind==="new")p=make(false);else if(kind==="drill")p=make(true);
+ typed="";started=0;total=good=mistakes=run=best=lastT=0;errs={};seen={};conf={};lat={};done=0;clearInterval(timer);timer=null;
+ box.value="";box.disabled=false;$("result").hidden=true;$("hint").hidden=false;
+ textEl.innerHTML=marks(p,"",true);stats();if(keepFocus!==false)box.focus()}
+function beep(){if(!$("sound").checked)return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();var o=actx.createOscillator(),g=actx.createGain();o.frequency.value=180;g.gain.value=0.05;o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+0.08)}catch(e){}}
+box.addEventListener("input",function(){
+ if(done)return;var v=box.value.replace(/\n/g," ");if(v.length>p.length)v=v.slice(0,p.length);
+ if($("mode").value==="nobs"&&v.length<typed.length){box.value=typed;return}
+ var now=Date.now();if(!started&&v.length){started=now;timer=setInterval(tick,200);$("hint").hidden=true}
+ for(var i=typed.length;i<v.length;i++){var w=p[i];total++;seen[w]=(seen[w]||0)+1;
+  if(lastT){var d=Math.min(now-lastT,3000);lat[w]=lat[w]||[0,0];lat[w][0]+=d;lat[w][1]++}
+  if(v[i]===w){good++;run++;if(run>best)best=run}else{mistakes++;run=0;errs[w]=(errs[w]||0)+1;var k=w+">"+v[i];conf[k]=(conf[k]||0)+1;beep()}}
+ lastT=now;typed=v;box.value=v;
+ if(typed.length===p.length){finish();return}
+ textEl.innerHTML=marks(p,typed,true);stats()});
+box.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();start("retry")}});
+function tick(){stats();if($("mode").value==="timed"&&elapsed()>=60)finish()}
+function chips(list,fn){return list.length?list.map(fn).join(""):'<p class="empty">Nothing to show yet.</p>'}
+function top(E,S,n){return Object.keys(E).map(function(k){return{c:k,n:E[k],of:S[k]||E[k]}}).sort(function(a,b){return b.n-a.n||b.n/b.of-a.n/a.of}).slice(0,n)}
+function letterChip(x){return'<div class="chip"><b style="color:var(--bad)">'+esc(nm(x.c))+'</b><span>'+x.n+' missed of '+x.of+'</span></div>'}
+function days(){var s={};mem.forEach(function(r){var d=new Date(r.t);s[d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate()]=1});
+ var d=new Date(),n=0,key=function(x){return x.getFullYear()+"-"+x.getMonth()+"-"+x.getDate()};
+ if(!s[key(d)])d.setDate(d.getDate()-1);while(s[key(d)]){n++;d.setDate(d.getDate()-1)}return n}
+function fmtSecs(sec){var s=Math.round(sec);if(s<60)return s+"s";var m=Math.floor(s/60);return m+"m "+(s%60)+"s"}
+function finish(){
+ var now=Date.now();done=started?Math.min(now,started+($("mode").value==="timed"?60000:1e12)):now;clearInterval(timer);box.disabled=true;
+ textEl.innerHTML=marks(p,typed,false);stats();
+ var prev=mem.length?Math.max.apply(null,mem.map(function(r){return r.score})):0;
+ var rec={t:now,wpm:wpm(),acc:acc(),streak:best,secs:+elapsed().toFixed(1),score:Math.round(wpm()*acc()/100),mode:$("mode").value,errs:errs,seen:seen,conf:conf,lat:lat,p:p,typed:typed};
+ mem.push(rec);if(mem.length>100)mem=mem.slice(-100);LS.set(KEY,mem);
+ var gw=+$("gWpm").value||0,ga=+$("gAcc").value||0,met=rec.wpm>=gw&&rec.acc>=ga,b="";
+ if(mem.length>1&&rec.score>prev)b+='<span class="badge">New personal best</span>';
+ b+='<span class="badge'+(met?'':' no')+'">'+(met?'Goal met':'Goal not met yet')+'</span>';
+ $("badges").innerHTML=b;
+ $("resSummary").textContent=rec.wpm+" words per minute at "+rec.acc+"% accuracy, score "+rec.score+". Your longest run without a mistake was "+rec.streak+" letters.";
+ $("resLetters").innerHTML=Object.keys(errs).length?top(errs,seen,8).map(letterChip).join(""):'<p class="empty">No mistakes. Clean run.</p>';
+ $("result").hidden=false;$("result").scrollIntoView({block:"nearest",behavior:"smooth"});render()}
+
+function renderDashboard(){
+ var gw=+$("gWpm").value||0,ga=+$("gAcc").value||0;
+ var totalKeys=0,totalErrs=0,sumWpm=0,bestWpm=0,sumSecs=0,metCount=0;
+ mem.forEach(function(r){
+  var rk=0,re=0;
+  for(var k in (r.seen||{}))rk+=r.seen[k];
+  for(k in (r.errs||{}))re+=r.errs[k];
+  if(!rk&&r.typed)rk=r.typed.length;
+  totalKeys+=rk;totalErrs+=re;sumWpm+=r.wpm||0;sumSecs+=r.secs||0;
+  if((r.wpm||0)>bestWpm)bestWpm=r.wpm||0;
+  if((r.wpm||0)>=gw&&(r.acc||0)>=ga)metCount++;
+ });
+ var cleanKeys=Math.max(0,totalKeys-totalErrs);
+ var cleanRatio=totalKeys?Math.round(cleanKeys/totalKeys*100):0;
+ var errRatio=totalKeys?(totalErrs/totalKeys*100):0;
+ var goalRatio=mem.length?Math.round(metCount/mem.length*100):0;
+ var avgWpm=mem.length?Math.round(sumWpm/mem.length):0;
+ var circ=182.2;
+ $("dRatioPct").textContent=mem.length?(cleanRatio+"%"):"—";
+ $("dRatioRing").style.strokeDashoffset=(circ-(circ*(mem.length?cleanRatio:0)/100)).toFixed(1);
+ $("dRatioSub").textContent=cleanKeys+" clean / "+totalKeys+" keys";
+ $("dErrRatio").textContent=mem.length?(errRatio.toFixed(1)+"%"):"0%";
+ $("dErrBar").style.width=Math.min(100,errRatio).toFixed(1)+"%";
+ $("dErrSub").textContent=totalErrs+" mistakes across "+mem.length+(mem.length===1?" run":" runs");
+ $("dGoalRatio").textContent=metCount+" / "+mem.length;
+ $("dGoalBar").style.width=goalRatio+"%";
+ $("dGoalPct").textContent=mem.length?(goalRatio+"% of sessions met target"):"Complete a run to track goal ratio";
+ $("dAvgWpm").textContent=avgWpm;
+ $("dBestWpm").textContent="Peak: "+bestWpm+" WPM · Time: "+fmtSecs(sumSecs);
+}
+
+function render(){
+ renderDashboard();
+ if(!mem.length){["chart","allLetters","conf","slow","history"].forEach(function(i){$(i).innerHTML='<p class="empty" style="padding:12px">Finish a passage and this fills in.</p>'});$("trend").textContent="";kb({E:{},S:{}});$("streakTxt").textContent="Day streak: 0";return}
+ var last=mem.slice(-12),mx=Math.max.apply(null,last.map(function(r){return r.wpm}))||1;
+ $("chart").innerHTML='<div class="bars" role="img" aria-label="Words per minute, last '+last.length+' attempts">'+last.map(function(r){return'<div class="bar"><span>'+r.wpm+'</span><i style="height:'+Math.max(3,Math.round(r.wpm/mx*90))+'px"></i></div>'}).join("")+'</div>';
+ var avg=function(a){return a.reduce(function(s,r){return s+r.wpm},0)/a.length},l5=mem.slice(-5),p5=mem.slice(-10,-5);
+ $("trend").textContent=p5.length?"Your last "+l5.length+" attempts average "+Math.round(avg(l5))+" WPM, "+(avg(l5)>=avg(p5)?"up ":"down ")+Math.abs(Math.round(avg(l5)-avg(p5)))+" from the "+p5.length+" before.":"Words per minute, oldest to newest.";
+ var a=agg();kb(a);
+ $("allLetters").innerHTML=chips(top(a.E,a.S,8),letterChip);
+ var cs=Object.keys(a.C).sort(function(x,y){return a.C[y]-a.C[x]}).slice(0,8);
+ $("conf").innerHTML=chips(cs,function(k){var m=k.split(">");return'<div class="chip"><b>'+esc(nm(m[0]))+' → '+esc(nm(m[1]))+'</b><span>'+a.C[k]+' times</span></div>'});
+ var sl=Object.keys(a.L).filter(function(k){return a.L[k][1]>=3&&k!==" "}).map(function(k){return{c:k,ms:Math.round(a.L[k][0]/a.L[k][1])}}).sort(function(x,y){return y.ms-x.ms}).slice(0,8);
+ $("slow").innerHTML=chips(sl,function(x){return'<div class="chip"><b>'+esc(x.c)+'</b><span>'+x.ms+' ms</span></div>'});
+ $("history").innerHTML='<table><thead><tr><th>When</th><th>WPM</th><th>Accuracy</th><th>Clean run</th><th>Score</th><th></th></tr></thead><tbody>'+mem.map(function(r,i){return[r,i]}).slice(-10).reverse().map(function(x){var r=x[0];return'<tr><td>'+new Date(r.t).toLocaleString([],{dateStyle:"medium",timeStyle:"short"})+'</td><td>'+r.wpm+'</td><td>'+r.acc+'%</td><td>'+r.streak+'</td><td>'+r.score+'</td><td><button data-i="'+x[1]+'">Replay</button></td></tr>'}).join("")+'</tbody></table>';
+ $("streakTxt").textContent="Day streak: "+days()+(days()===1?" day":" days")}
+function kb(a){var rows=["qwertyuiop","asdfghjkl","zxcvbnm"," "];
+ $("kb").innerHTML=rows.map(function(r){return'<div class="kr">'+r.split("").map(function(c){var s=a.S[c]||0,e=a.E[c]||0,pc=s?Math.min(85,Math.round(e/s*220)):0;
+  return'<div class="key'+(c===" "?" sp":"")+'" title="'+(s?e+" missed of "+s:"not typed yet")+'" style="background:'+(pc?'color-mix(in srgb,var(--bad) '+pc+'%,var(--panel2))':'var(--panel2)')+'">'+(c===" "?"space":c)+'</div>'}).join("")+'</div>'}).join("")}
+$("history").addEventListener("click",function(e){var i=e.target.getAttribute&&e.target.getAttribute("data-i");if(i==null)return;var r=mem[+i];if(!r||!r.p)return;
+ $("rTitle").textContent="Replay: "+r.wpm+" WPM, "+r.acc+"% accuracy";$("rText").innerHTML=marks(r.p,r.typed,false);$("replay").hidden=false;$("replay").scrollIntoView({block:"nearest",behavior:"smooth"})});
+$("newBtn").onclick=function(){start("new")};$("retryBtn").onclick=function(){start("retry")};$("drillBtn").onclick=function(){start("drill")};
+$("mode").onchange=$("level").onchange=function(){start("new")};
+$("ownBtn").onclick=function(){$("ownWrap").hidden=!$("ownWrap").hidden};
+$("ownGo").onclick=function(){var t=$("ownText").value.replace(/\s+/g," ").trim().slice(0,600);if(t.length<10){$("note").textContent="Paste at least 10 characters.";$("note").hidden=false;return}p=t;$("note").hidden=true;start("retry")};
+$("stage").onclick=function(){box.focus()};
+$("csvBtn").onclick=function(){var c="date,wpm,accuracy,longest_clean_run,seconds,score,mode\n"+mem.map(function(r){return[new Date(r.t).toISOString(),r.wpm,r.acc,r.streak,r.secs,r.score,r.mode].join(",")}).join("\n");
+ var t=$("csv");t.value=c;t.hidden=false;t.select();try{navigator.clipboard.writeText(c)}catch(e){}};
+$("clearBtn").onclick=function(){if(mem.length&&confirm("Delete all saved attempts?")){mem=[];LS.set(KEY,mem);$("replay").hidden=true;render()}};
+var goal=LS.get(GOAL_KEY,{w:40,a:95});$("gWpm").value=goal.w;$("gAcc").value=goal.a;
+$("gWpm").onchange=$("gAcc").onchange=function(){LS.set(GOAL_KEY,{w:+$("gWpm").value,a:+$("gAcc").value});renderDashboard();stats()};
+var th=LS.get("typingcoach.theme.v2","light");document.documentElement.setAttribute("data-theme",th);
+$("themeBtn").onclick=function(){var d=document.documentElement,cur=d.getAttribute("data-theme")||"light",n=cur==="dark"?"light":"dark";d.setAttribute("data-theme",n);LS.set("typingcoach.theme.v2",n)};
+
+/* Typing Section Features: Text Size & Focus Mode */
+var txtRem=LS.get("typingcoach.txtsize.v2",1.5);
+function applySize(){textEl.style.fontSize=txtRem.toFixed(2)+"rem";LS.set("typingcoach.txtsize.v2",txtRem)}
+applySize();
+$("fsDown").onclick=function(){txtRem=Math.max(1.15,txtRem-0.12);applySize();box.focus()};
+$("fsUp").onclick=function(){txtRem=Math.min(2.15,txtRem+0.12);applySize();box.focus()};
+$("zenBtn").onclick=function(){
+ var on=document.body.classList.toggle("zen");
+ $("zenBtn").classList.toggle("on",on);
+ $("zenBtn").textContent=on?"Exit Focus":"Focus Mode";
+ if(on)showSec("typing");
+ box.focus();
+};
+
+/* Section Switcher */
+var tabs=document.querySelectorAll(".sec-tab"),secs=document.querySelectorAll("[data-section]");
+function showSec(name){
+ if(name!=="typing"&&document.body.classList.contains("zen")){
+  document.body.classList.remove("zen");$("zenBtn").classList.remove("on");$("zenBtn").textContent="Focus Mode";
+ }
+ tabs.forEach(function(t){t.classList.toggle("active",t.getAttribute("data-tab")===name)});
+ secs.forEach(function(s){s.hidden=s.getAttribute("data-section")!==name});
+ if(name==="typing")box.focus();
+}
+tabs.forEach(function(t){t.addEventListener("click",function(){showSec(t.getAttribute("data-tab"))})});
+$("goTypeBtn").onclick=function(){showSec("typing")};
+
+/* Split Studio Auth Logic */
+var authMode="login",users=LS.get(USERS_KEY,{});if(!users||typeof users!=="object")users={};
+function setAuthMode(m){
+ authMode=m==="signup"?"signup":"login";
+ var isS=authMode==="signup";
+ $("tabLogin").classList.toggle("active",!isS);
+ $("tabSignup").classList.toggle("active",isS);
+ $("nameWrap").hidden=!isS;
+ $("authTitle").textContent=isS?"Create your profile":"Welcome back";
+ $("authSubmit").textContent=isS?"Create account":"Sign in to TypeNova";
+ $("aPass").setAttribute("autocomplete",isS?"new-password":"current-password");
+ $("authErr").hidden=true;
+}
+function showAuth(show){
+ $("authScreen").hidden=!show;
+ $("appMain").hidden=show;
+ if(show){$("authErr").hidden=true;if(authMode==="signup")$("aName").focus();else $("aEmail").focus()}
+}
+function applySession(sess){
+ LS.set(SESS_KEY,sess);
+ if(!sess||sess==="guest"){
+  KEY="typingcoach.attempts.v2";GOAL_KEY="typingcoach.goal";
+  $("userBtn").textContent="Guest · Sign in";
+ }else{
+  KEY="typenova.attempts."+sess;GOAL_KEY="typenova.goal."+sess;
+  var u=users[sess];
+  $("userBtn").textContent=(u&&u.name?u.name:sess)+" · Sign out";
+ }
+ mem=LS.get(KEY,[]);if(!Array.isArray(mem))mem=[];
+ goal=LS.get(GOAL_KEY,{w:40,a:95});$("gWpm").value=goal.w;$("gAcc").value=goal.a;
+ $("replay").hidden=true;
+ showAuth(false);
+ showSec("dashboard");
+ render();
+ start("new",false);
+}
+$("tabLogin").onclick=function(){setAuthMode("login")};
+$("tabSignup").onclick=function(){setAuthMode("signup")};
+$("guestBtn").onclick=function(){applySession("guest")};
+$("userBtn").onclick=function(){
+ LS.set(SESS_KEY,null);
+ $("aPass").value="";
+ setAuthMode("login");
+ showAuth(true);
+};
+$("authForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ var name=$("aName").value.trim(),email=$("aEmail").value.trim().toLowerCase(),pass=$("aPass").value;
+ var err=$("authErr");
+ if(!email||email.indexOf("@")<1){err.textContent="Enter a valid email address.";err.hidden=false;return}
+ if(pass.length<4){err.textContent="Password must be at least 4 characters.";err.hidden=false;return}
+ if(authMode==="signup"){
+  if(!name){err.textContent="Enter your name to create a profile.";err.hidden=false;return}
+  if(users[email]){err.textContent="An account with this email already exists. Try Login.";err.hidden=false;return}
+  users[email]={name:name,email:email,pass:pass};
+  LS.set(USERS_KEY,users);
+  applySession(email);
+ }else{
+  var u=users[email];
+  if(!u||u.pass!==pass){err.textContent="Incorrect email or password.";err.hidden=false;return}
+  applySession(email);
+ }
+});
+
+var KC=$("kc"),KL="asdfghjklqwertyuiopzxcvbnm";
+for(var q=0;q<24;q++){var ks=26+Math.random()*18,kk=document.createElement("i");
+kk.style.cssText="left:"+(Math.random()*96)+"%;top:100%;--t:"+(Math.random()*95)+"%;width:"+ks+"px;height:"+ks+"px;background:rgba(140,170,255,"+(.15+Math.random()*.2).toFixed(2)+");animation-duration:"+(11+Math.random()*12).toFixed(1)+"s;animation-delay:-"+(Math.random()*20).toFixed(1)+"s";
+kk.textContent=KL[Math.floor(Math.random()*26)];KC.appendChild(kk)}
+var initSess=LS.get(SESS_KEY,null);
+if(initSess&&(initSess==="guest"||users[initSess])){applySession(initSess)}else{render();start("new",false);setAuthMode("login");showAuth(true)}
+})();
+</script>
+</body>
+</html>
